@@ -1,0 +1,44 @@
+# ======================
+# Suricata Configuration
+# ======================
+
+# 1. Définir le réseau interne (HOME_NET)
+vars:
+  address-groups:
+    HOME_NET: "[192.168.1.0/24]"   # <-- adapte avec ton réseau local
+    EXTERNAL_NET: "!$HOME_NET"
+
+# 2. Définir l'interface réseau à écouter
+af-packet:
+  - interface: eth0               # <-- adapte avec "ip a" ou "ifconfig"
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+
+# 3. Définir l'emplacement des règles
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - local.rules                   # ton fichier de règles personnalisées
+  # - suricata.rules              # si tu en utilises un global
+
+# 4. Sorties (logs et alertes)
+outputs:
+  - fast:
+      enabled: yes
+      filename: fast.log
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            payload: yes
+            payload-printable: yes
+            metadata: yes
+            http: yes
+            tls: yes
+            ssh: yes
+        - dns
+        - http
+        - tls
+        - ssh
